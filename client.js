@@ -54,13 +54,13 @@ window.__ModuleLoader__.load({
         'more.workspaces': '展示更多工作区',
         'more.sessions': '展示更多会话',
         'more.sessionsTitle': '未出现在 DSH 左侧工作区栏中的会话',
-        'status.waitingApproval': '等待审批',
-        'status.planReview': '计划待审',
-        'status.waitingAnswer': '等待回答',
-        'status.completedUnread': '完成待查看',
-        'status.failed': '运行失败',
-        'status.running': '正在运行',
-        'status.idle': '空闲',
+        'status.waitingApproval': '待审批',
+        'status.planReview': '待审阅',
+        'status.waitingAnswer': '待回答',
+        'status.completedUnread': '待查看',
+        'status.failed': '已失败',
+        'status.running': '运行中',
+        'status.idle': '空闲中',
         'session.untitled': '未命名',
         'empty.title': '还没有会话',
         'empty.body': '工作空间里的会话会显示在这里；当它们等待你审批、回答或出现未查看的结果时，顶部「待处理」会提醒你。',
@@ -116,12 +116,12 @@ window.__ModuleLoader__.load({
         'more.workspaces': 'Show more workspaces',
         'more.sessions': 'Show more sessions',
         'more.sessionsTitle': 'Sessions not shown in the DSH workspace sidebar',
-        'status.waitingApproval': 'Waiting for approval',
+        'status.waitingApproval': 'Approval',
         'status.planReview': 'Plan review',
-        'status.waitingAnswer': 'Waiting for an answer',
-        'status.completedUnread': 'Unread result',
-        'status.failed': 'Run failed',
-        'status.running': 'Working',
+        'status.waitingAnswer': 'Answer',
+        'status.completedUnread': 'Unread',
+        'status.failed': 'Failed',
+        'status.running': 'Running',
         'status.idle': 'Idle',
         'session.untitled': 'Untitled',
         'empty.title': 'No sessions yet',
@@ -993,7 +993,7 @@ window.__ModuleLoader__.load({
           const held = isModifierHeld(event, modifier);
           setHoldActive(held);
           if (!held) return;
-          const match = /^Digit([1-9])$/.exec(event.code || '');
+          const match = /^(?:Digit|Numpad)([1-9])$/.exec(event.code || '');
           if (!match) return;
           const target = targets[match[1]];
           if (!target) return;
