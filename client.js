@@ -217,8 +217,12 @@ window.__ModuleLoader__.load({
 .sim-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}
 .sim-row{display:flex;gap:12px;min-width:0;overflow-x:auto;padding:2px 2px 6px;scroll-snap-type:x proximity}
 .sim-row>.sim-card{flex:1 1 0;min-width:200px;max-width:340px;scroll-snap-align:start}
-.sim-card{position:relative;display:flex;min-width:0;background:var(--dsw-alias-interactive-bg-hover);border:1px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-lg);transition:border-color 160ms var(--sim-ease),background-color 160ms var(--sim-ease)}
-@media (hover:hover){.sim-card:hover{border-color:var(--dsw-alias-border-l3);background:var(--dsw-alias-bg-layer-1)}}
+.sim-card{position:relative;display:flex;min-width:0;background-color:var(--dsw-alias-interactive-bg-hover);border:1px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-lg);transition:border-color 160ms var(--sim-ease),background-color 160ms var(--sim-ease)}
+.sim-card[data-tone="warn"]{background-image:linear-gradient(color-mix(in srgb,var(--dsw-alias-state-warn-primary) 18%,transparent),color-mix(in srgb,var(--dsw-alias-state-warn-primary) 18%,transparent))}
+.sim-card[data-tone="error"]{background-image:linear-gradient(color-mix(in srgb,var(--dsw-alias-state-error-primary) 13%,transparent),color-mix(in srgb,var(--dsw-alias-state-error-primary) 13%,transparent))}
+.sim-card[data-tone="success"]{background-image:linear-gradient(color-mix(in srgb,var(--dsw-alias-state-success-primary) 13%,transparent),color-mix(in srgb,var(--dsw-alias-state-success-primary) 13%,transparent))}
+.sim-card[data-tone="info"]{background-image:linear-gradient(color-mix(in srgb,var(--dsw-alias-state-business-primary) 10%,transparent),color-mix(in srgb,var(--dsw-alias-state-business-primary) 10%,transparent))}
+@media (hover:hover){.sim-card:hover{border-color:var(--dsw-alias-border-l3);background-color:var(--dsw-alias-bg-layer-1)}}
 .sim-open{flex:1;min-width:0;display:flex;align-items:flex-start;margin:0;padding:14px 16px;border:0;border-radius:inherit;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .sim-open:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary));outline-offset:-2px}
 .sim-main{flex:1;min-width:0;display:flex;flex-direction:column}
@@ -248,9 +252,8 @@ window.__ModuleLoader__.load({
 .sim-emptyBody{margin:6px 0 0;max-width:360px;font-size:13px;line-height:20px;color:var(--dsw-alias-label-secondary)}
 .sim-scope{margin:0;font-size:12px;line-height:18px;color:var(--dsw-alias-label-tertiary);text-align:center}
 .sim-holdHint{margin:0;font-size:12px;line-height:18px;color:var(--dsw-alias-label-tertiary);text-align:center}
-.sim-numHint{position:absolute;top:11px;right:12px;z-index:1;font-size:13px;font-weight:600;line-height:20px;color:var(--dsw-alias-label-primary);opacity:.45;font-variant-numeric:tabular-nums;pointer-events:none;user-select:none}
-.sim-cardHint .sim-open{padding-right:40px}
-.sim-cardHint:has(> .sim-markRead) .sim-numHint{right:44px}
+.sim-hintOverlay{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;border-radius:inherit;background:color-mix(in srgb,var(--dsw-alias-bg-base) 62%,transparent);pointer-events:none;user-select:none}
+.sim-hintNum{font-size:64px;font-weight:700;line-height:1;letter-spacing:-0.02em;color:var(--dsw-alias-label-primary);opacity:.5;font-variant-numeric:tabular-nums}
 .sim-settingsBody{display:flex;flex-direction:column;gap:16px;min-width:0}
 .sim-settings{display:flex;flex-direction:column;width:100%;max-width:720px;min-width:0;border:1px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-lg);background:var(--dsw-alias-bg-layer-1);overflow:hidden}
 .sim-setting{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px;min-width:0}
@@ -703,10 +706,10 @@ window.__ModuleLoader__.load({
       const workspaceText = item.workspaceName || (item.workspaceKey ? t(item.workspaceKey) : t('workspace.none'));
       const displayTitle = item.title || t('session.untitled');
       return h('article', {
-        className: 'sim-card' + (hint ? ' sim-cardHint' : ''),
+        className: 'sim-card',
         'aria-labelledby': titleId,
+        'data-tone': item.tone,
       },
-        hint ? h('span', { className: 'sim-numHint', 'aria-hidden': true }, hint) : null,
         h('button', {
           type: 'button',
           className: 'sim-open',
@@ -741,6 +744,10 @@ window.__ModuleLoader__.load({
               'aria-busy': busy ? true : undefined,
               onClick: () => onMarkRead(item),
             }, h(CheckGlyph))
+          : null,
+        hint
+          ? h('span', { className: 'sim-hintOverlay', 'aria-hidden': true },
+              h('span', { className: 'sim-hintNum' }, hint))
           : null,
       );
     }
