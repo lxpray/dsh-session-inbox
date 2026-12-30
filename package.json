@@ -1,6 +1,6 @@
 {
   "name": "@lxpray/session-inbox",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "description": "Shows the sessions that need your action or a look, and jumps straight back to them.",
   "type": "module",

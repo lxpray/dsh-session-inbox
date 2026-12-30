@@ -86,6 +86,7 @@ window.__ModuleLoader__.load({
         'settings.shortcut.unset': '未设置',
         'settings.shortcut.invalid': '请同时按下一个主修饰键（⌘ / ⌃ / ⌥）和一个普通按键。',
         'settings.shortcut.failed': '保存失败，请换一个组合键再试。',
+        'settings.shortcut.unavailable': '当前 DSH 版本未提供快捷键服务，无法在面板里设置打开快捷键；其他功能不受影响。',
         'settings.saved': '设置已保存',
         'settings.hold.label': '按住显示编号的按键',
         'settings.hold.hint': '在面板中按住它，前 3 个工作空间的前 3 个会话会显示数字 1–9，按数字直接打开对应会话。',
@@ -148,6 +149,7 @@ window.__ModuleLoader__.load({
         'settings.shortcut.unset': 'Not set',
         'settings.shortcut.invalid': 'Hold a primary modifier (⌘ / ⌃ / ⌥) together with another key.',
         'settings.shortcut.failed': 'Couldn’t save. Try a different combination.',
+        'settings.shortcut.unavailable': 'This DSH version doesn’t provide the shortcut service, so the open shortcut can’t be configured here. Everything else still works.',
         'settings.saved': 'Settings saved',
         'settings.hold.label': 'Hold key for number hints',
         'settings.hold.hint': 'Hold it in the panel to reveal 1–9 on the first three sessions of the first three workspaces, then press a number to open that session.',
@@ -250,6 +252,7 @@ window.__ModuleLoader__.load({
 .sim-btn:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary));outline-offset:2px}
 .sim-btn[aria-pressed="true"]{background:color-mix(in srgb,var(--dsw-alias-state-business-primary) 12%,transparent);border-color:color-mix(in srgb,var(--dsw-alias-state-business-primary) 30%,transparent);color:var(--dsw-alias-label-primary)}
 .sim-btnQuiet{border-color:transparent;color:var(--dsw-alias-label-secondary)}
+.sim-btn:disabled{opacity:.55;cursor:default}
 .sim-select{height:30px;padding:0 8px;border:1px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;line-height:18px}
 .sim-select:focus-visible,.sim-numberInput:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary));outline-offset:2px}
 .sim-numberInput{width:68px;height:30px;padding:0 8px;border:1px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;line-height:18px;text-align:right;font-variant-numeric:tabular-nums}
@@ -521,6 +524,36 @@ window.__ModuleLoader__.load({
       };
     }
 
+    function createArrayStore(initial) {
+      let value = Array.isArray(initial) ? initial : [];
+      const listeners = new Set();
+      return {
+        getSnapshot() { return value; },
+        subscribe(listener) {
+          listeners.add(listener);
+          return () => { listeners.delete(listener); };
+        },
+        publish(next) {
+          value = Array.isArray(next) ? next : [];
+          for (const listener of Array.from(listeners)) {
+            try { listener(); } catch (error) { /* ignore listener errors */ }
+          }
+        },
+      };
+    }
+
+    function detectPlatform() {
+      try {
+        if (typeof navigator === 'undefined') return 'linux';
+        const raw = String(navigator.platform || navigator.userAgent || '').toLowerCase();
+        if (raw.indexOf('mac') !== -1 || raw.indexOf('iphone') !== -1 || raw.indexOf('ipad') !== -1) return 'macos';
+        if (raw.indexOf('win') !== -1) return 'windows';
+        return 'linux';
+      } catch (error) {
+        return 'linux';
+      }
+    }
+
     function isModifierHeld(event, modifier) {
       if (!event) return false;
       if (modifier === 'meta') return event.metaKey === true;
@@ -694,6 +727,7 @@ window.__ModuleLoader__.load({
       prefs,
       shortcutEntry,
       platform,
+      shortcutsAvailable,
       setInboxShortcut,
       resetInboxShortcut,
       updateInboxPrefs,
@@ -718,6 +752,7 @@ window.__ModuleLoader__.load({
       live.current.onExit = onExit;
 
       const setRecordingState = (next) => {
+        if (next && shortcutsAvailable === false) return;
         if (live.current.recording === next) return;
         live.current.recording = next;
         setRecording(next);
@@ -846,7 +881,8 @@ window.__ModuleLoader__.load({
         h('div', { className: 'sim-setting', role: 'group', 'aria-labelledby': 'sim-shortcut-label' },
           h('div', { className: 'sim-settingText' },
             h('span', { className: 'sim-settingLabel', id: 'sim-shortcut-label' }, t('settings.shortcut.label')),
-            h('p', { className: 'sim-settingHint', id: 'sim-shortcut-hint' }, t('settings.shortcut.hint')),
+            h('p', { className: 'sim-settingHint', id: 'sim-shortcut-hint' },
+              shortcutsAvailable === false ? t('settings.shortcut.unavailable') : t('settings.shortcut.hint')),
           ),
           h('div', { className: 'sim-settingControl' },
             h('span', {
@@ -858,7 +894,8 @@ window.__ModuleLoader__.load({
               type: 'button',
               className: 'sim-btn',
               'aria-pressed': recording,
-              onClick: () => setRecordingState(!recording),
+              disabled: shortcutsAvailable === false || undefined,
+              onClick: () => { if (shortcutsAvailable !== false) setRecordingState(!recording); },
               onKeyDown: (event) => {
                 if (recording && event && event.key === 'Escape') setRecordingState(false);
               },
@@ -866,7 +903,11 @@ window.__ModuleLoader__.load({
             h('button', {
               type: 'button',
               className: 'sim-btn sim-btnQuiet',
-              onClick: () => runShortcutEdit(() => resetInboxShortcut()),
+              disabled: shortcutsAvailable === false || undefined,
+              onClick: () => {
+                if (shortcutsAvailable === false) return;
+                runShortcutEdit(() => resetInboxShortcut());
+              },
             }, t('settings.shortcut.reset')),
           ),
         ),
@@ -906,6 +947,7 @@ window.__ModuleLoader__.load({
       updateInboxPrefs,
       inboxSetRecording,
       inboxShortcutPlatform,
+      inboxShortcutsAvailable,
       closeInboxPanel,
       t,
     }) {
@@ -1224,6 +1266,7 @@ window.__ModuleLoader__.load({
           prefs,
           shortcutEntry,
           platform: inboxShortcutPlatform,
+          shortcutsAvailable: inboxShortcutsAvailable !== false,
           setInboxShortcut,
           resetInboxShortcut,
           updateInboxPrefs,
@@ -1273,7 +1316,7 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ['slots', 'locale', 'sessions', 'workspaces', 'uiSession', 'uiSession:sessionStatus', 'uiWorkspace', 'layout', 'shortcuts'],
+      inject: ['slots', 'locale', 'sessions', 'workspaces', 'uiSession', 'uiSession:sessionStatus', 'uiWorkspace', 'layout'],
       apply(ctx) {
         ctx.effect(() => ctx.locale.register(NS, DICTIONARIES), 'session-inbox: dictionaries');
         const t = ctx.locale.bind(NS);
@@ -1306,25 +1349,57 @@ window.__ModuleLoader__.load({
           else openPanel();
         };
 
-        ctx.effect(() => ctx.shortcuts.register({
-          id: SHORTCUT_ID,
-          label: () => t('shortcut.open'),
-          aliases: [],
-          defaults: {
-            'desktop:macos': { code: 'KeyL', modifiers: ['primary'] },
-            'desktop:windows': { code: 'KeyL', modifiers: ['primary'] },
-            'desktop:linux': { code: 'KeyL', modifiers: ['primary'] },
-          },
-          regions: ['page', 'editable', 'terminal'],
-          modals: [],
-          resolve: () => ({ status: 'handled', run: togglePanel }),
-        }), 'session-inbox: open shortcut');
+        const shortcutCatalog = createArrayStore([]);
+        const detectedPlatform = detectPlatform();
+        let shortcutService = null;
+        ctx.inject(['shortcuts'], (scope) => {
+          const service = scope.shortcuts;
+          shortcutService = service;
+          const syncCatalog = () => {
+            try {
+              const list = service.catalog && typeof service.catalog.getSnapshot === 'function'
+                ? service.catalog.getSnapshot()
+                : [];
+              shortcutCatalog.publish(Array.isArray(list) ? list : []);
+            } catch (error) {
+              shortcutCatalog.publish([]);
+            }
+          };
+          syncCatalog();
+          scope.effect(() => {
+            const catalog = service.catalog;
+            if (!catalog || typeof catalog.subscribe !== 'function') {
+              return () => { shortcutService = null; shortcutCatalog.publish([]); };
+            }
+            const off = catalog.subscribe(syncCatalog);
+            return () => {
+              try { if (typeof off === 'function') off(); } catch (error) { /* ignore */ }
+              shortcutService = null;
+              shortcutCatalog.publish([]);
+            };
+          }, 'session-inbox: shortcut catalog');
+          scope.effect(() => service.register({
+            id: SHORTCUT_ID,
+            label: () => t('shortcut.open'),
+            aliases: [],
+            defaults: {
+              'desktop:macos': { code: 'KeyL', modifiers: ['primary'] },
+              'desktop:windows': { code: 'KeyL', modifiers: ['primary'] },
+              'desktop:linux': { code: 'KeyL', modifiers: ['primary'] },
+            },
+            regions: ['page', 'editable', 'terminal'],
+            modals: [],
+            resolve: () => ({ status: 'handled', run: togglePanel }),
+          }), 'session-inbox: open shortcut');
+        });
 
         const saveShortcutEdit = async (edit) => {
+          const service = shortcutService;
+          if (!service || typeof service.edit !== 'function') return false;
           for (let attempt = 0; attempt < 2; attempt += 1) {
             try {
-              const snapshot = ctx.shortcuts.config.getSnapshot();
-              const result = await ctx.shortcuts.edit(edit, snapshot.revision);
+              const snapshot = service.config.getSnapshot();
+              const result = await service.edit(edit, snapshot.revision);
               if (result && result.status === 'saved') return true;
               if (result && result.status === 'stale') continue;
               return false;
@@ -1336,8 +1411,10 @@ window.__ModuleLoader__.load({
         };
 
         const setRecording = (active) => {
+          const service = shortcutService;
+          if (!service || typeof service.recording !== 'function') return undefined;
           try {
-            const result = ctx.shortcuts.recording(active);
+            const result = service.recording(active);
             if (result && typeof result.catch === 'function') result.catch(() => {});
             return result;
           } catch (error) {
@@ -1351,14 +1428,15 @@ window.__ModuleLoader__.load({
             inboxWorkspaces: ctx.workspaces.list,
             inboxStatuses: ctx.uiSession.sessionStatus,
             inboxPrefs: prefs,
-            inboxShortcuts: ctx.shortcuts.catalog,
+            inboxShortcuts: shortcutCatalog,
           },
           openInboxSession: (sessionId) => ctx.uiWorkspace.openSession(sessionId),
           startInboxSession: (workspaceId) => ctx.uiWorkspace.startSession(workspaceId),
           setInboxShortcut: (binding) => saveShortcutEdit({ type: 'set', id: SHORTCUT_ID, binding }),
           resetInboxShortcut: () => saveShortcutEdit({ type: 'reset', id: SHORTCUT_ID }),
           updateInboxPrefs: (patch) => { prefs.update(patch); },
-          inboxShortcutPlatform: ctx.shortcuts.platform,
+          inboxShortcutPlatform: (shortcutService && shortcutService.platform) || detectedPlatform,
+          inboxShortcutsAvailable: shortcutService !== null,
           inboxSetRecording: setRecording,
           closeInboxPanel: closePanel,
         });

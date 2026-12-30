@@ -50,6 +50,25 @@
 
 仓库地址：<https://github.com/lxpray/dsh-session-inbox>
 
+### 用 Git 地址安装
+
+在 DSH 的插件管理器里点击添加插件，把下面任意一种地址填进“包名或地址”：
+
+- `https://github.com/lxpray/dsh-session-inbox`
+- `github:lxpray/dsh-session-inbox`
+
+DSH 会先检查 GitHub 仓库是否可达，再由 pnpm 按 Git 依赖安装。安装完成后刷新页面（或重启 DSH），工作区栏搜索按钮左侧的会话管理图标就会出现。Git 依赖按 commit 固定；仓库有新提交时，按 DSH 提示移除后重新用地址安装（或在地址后加 `#<commit>` 固定到新的提交）即可升级。
+
+也可以用 DSH CLI 安装：
+
+```bash
+dsh plugin --profile <profile 名称> add github:lxpray/dsh-session-inbox
+```
+
+`--profile` 要放在 `add` 子命令前面。
+
+### 本地目录安装（备选）
+
 1. 克隆仓库（或下载 ZIP 解压）到本地：
 
    ```bash
@@ -57,9 +76,13 @@
    ```
 
 2. 在 DSH 的插件管理器里安装克隆出来的目录（`install_bundle`，目标为包含 `package.json` 的目录）；列表中出现“会话管理”后即生效。
-3. 在插件管理器里停用或移除即可卸载。
+3. 在插件管理器里停用或移除即可卸载；用 CLI 时可执行 `dsh plugin --profile <profile 名称> remove @lxpray/session-inbox`。
 
-当前 DSH 的插件安装入口面向本地 bundle 目录，不直接接受 git URL；需要先克隆到本地再安装。
+### 版本兼容
+
+- 0.3.1 起插件不再强制依赖 DSH 的快捷键服务：如果当前 DSH 版本没有提供快捷键服务，插件仍会正常加载、显示入口与面板；设置页里的“打开面板快捷键”录制/恢复按钮会置灰并给出提示，其余设置（按住键、工作区数量、会话数量）与数字快速打开不受影响。
+- 0.3.0 及更早版本在缺少快捷键服务的 DSH 上会卡在 `client-modules: … is waiting for activation`（插件页报错、工作区栏没有图标）。遇到这个报错时请升级到最新版插件，或先升级 DSH，然后移除旧插件重新安装并刷新页面。
+- 旧包名 `@local/session-inbox` 只存在于 0.3.0 之前的版本；如果之前装过，请在插件管理器里移除后再用上面的地址安装 `@lxpray/session-inbox`。
 
 ## 开发说明
 
