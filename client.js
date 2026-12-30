@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: '@local/session-inbox',
+  id: '@lxpray/session-inbox',
   factory(require) {
     const React = require('react');
     const h = React.createElement;
@@ -267,11 +267,11 @@ window.__ModuleLoader__.load({
     // hidden there. When the search is expanded the entry hides as well.
     const ENTRY_CSS = `
 [data-sidebar-workspace-header]:has(> div input) > div:has(> [data-slot="sidebar.workspaces.header.action"]){display:contents !important}
-[data-sidebar-workspace-header]:has(> div input):has([data-plugin="@local/session-inbox"]) > div:has(input){margin-left:0}
+[data-sidebar-workspace-header]:has(> div input):has([data-plugin="@lxpray/session-inbox"]) > div:has(input){margin-left:0}
 [data-sidebar-workspace-header]:has(> div input) > span:first-child{order:-2}
-[data-sidebar-workspace-header] [data-plugin="@local/session-inbox"] .sim-entry{order:-1;margin-left:auto}
-[data-sidebar-workspace-header]:not(:has(> div input)) [data-plugin="@local/session-inbox"]{display:none !important}
-[data-sidebar-workspace-header]:has(> div input[tabindex="0"]) [data-plugin="@local/session-inbox"]{display:none !important}
+[data-sidebar-workspace-header] [data-plugin="@lxpray/session-inbox"] .sim-entry{order:-1;margin-left:auto}
+[data-sidebar-workspace-header]:not(:has(> div input)) [data-plugin="@lxpray/session-inbox"]{display:none !important}
+[data-sidebar-workspace-header]:has(> div input[tabindex="0"]) [data-plugin="@lxpray/session-inbox"]{display:none !important}
 .sim-entryRoot{display:contents}
 .sim-entry{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:0;border-radius:var(--dsw-radius-sm);background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer;transition:background-color 150ms ease,color 150ms ease}
 @media (hover:hover){.sim-entry:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}}
