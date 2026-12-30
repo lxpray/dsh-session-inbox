@@ -7,7 +7,6 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'session-inbox';
     const NS = 'sessionInbox';
-    const MARK_TIMEOUT_MS = 15000;
     const SHORTCUT_ID = 'session-inbox.open';
     const SETTINGS_KEY = 'session-inbox:settings:v1';
     const LIMIT_MIN = 1;
@@ -63,10 +62,6 @@ window.__ModuleLoader__.load({
         'status.running': '正在运行',
         'status.idle': '空闲',
         'session.untitled': '未命名',
-        'card.markRead': '标为已读',
-        'card.markReadLabel': '把「{title}」标为已读',
-        'notice.markedRead': '已标为已读',
-        'notice.markFailed': '标记失败，请重试',
         'empty.title': '还没有会话',
         'empty.body': '工作空间里的会话会显示在这里；当它们等待你审批、回答或出现未查看的结果时，顶部「待处理」会提醒你。',
         'empty.section': '这个分类下暂无会话',
@@ -129,10 +124,6 @@ window.__ModuleLoader__.load({
         'status.running': 'Working',
         'status.idle': 'Idle',
         'session.untitled': 'Untitled',
-        'card.markRead': 'Mark as read',
-        'card.markReadLabel': 'Mark “{title}” as read',
-        'notice.markedRead': 'Marked as read',
-        'notice.markFailed': 'Couldn\'t mark as read — try again',
         'empty.title': 'No sessions yet',
         'empty.body': 'Sessions from your workspaces appear here. When one waits for your approval or answer, or finishes with an unread result, the pending strip will flag it.',
         'empty.section': 'Nothing in this category right now',
@@ -226,9 +217,8 @@ window.__ModuleLoader__.load({
 .sim-open{flex:1;min-width:0;display:flex;align-items:flex-start;margin:0;padding:14px 16px;border:0;border-radius:inherit;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .sim-open:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary));outline-offset:-2px}
 .sim-main{flex:1;min-width:0;display:flex;flex-direction:column}
-.sim-titleRow{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0}
-.sim-name{flex:1;min-width:0;font-size:14px;font-weight:500;line-height:20px;color:var(--dsw-alias-label-primary);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.sim-tag{flex:none;display:inline-flex;align-items:center;height:20px;padding:0 6px;border:1px solid transparent;border-radius:var(--dsw-radius-sm);font-size:12px;font-weight:500;line-height:18px;white-space:nowrap}
+.sim-name{min-width:0;font-size:14px;font-weight:500;line-height:20px;color:var(--dsw-alias-label-primary);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.sim-tag{position:absolute;top:0;right:0;z-index:1;display:inline-flex;align-items:center;height:20px;padding:0 6px;border:1px solid transparent;border-radius:0 var(--dsw-radius-lg) 0 var(--dsw-radius-sm);font-size:12px;font-weight:500;line-height:18px;white-space:nowrap;pointer-events:none}
 .sim-tag-warn{background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 14%,transparent);border-color:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 24%,transparent);color:var(--dsw-alias-label-primary)}
 .sim-tag-success{background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 12%,transparent);border-color:color-mix(in srgb,var(--dsw-alias-state-success-primary) 22%,transparent);color:var(--dsw-alias-label-primary)}
 .sim-tag-error{background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 12%,transparent);border-color:color-mix(in srgb,var(--dsw-alias-state-error-primary) 22%,transparent);color:var(--dsw-alias-label-primary)}
@@ -237,10 +227,6 @@ window.__ModuleLoader__.load({
 .sim-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;min-width:0}
 .sim-ws{flex:1 1 auto;min-width:0;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sim-time{flex:none;margin-left:auto;font-size:12px;line-height:18px;color:var(--dsw-alias-label-tertiary);font-variant-numeric:tabular-nums;white-space:nowrap}
-.sim-markRead{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;margin:14px 4px 0 0;padding:0;border:0;border-radius:var(--dsw-radius-md);background:transparent;color:var(--dsw-alias-label-tertiary);cursor:pointer;transition:background-color 150ms var(--sim-ease),color 150ms var(--sim-ease)}
-@media (hover:hover){.sim-markRead:hover:not(:disabled):not([aria-disabled="true"]){background:var(--dsw-alias-bg-layer-3);color:var(--dsw-alias-label-primary)}}
-.sim-markRead:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary));outline-offset:-2px}
-.sim-markRead:disabled,.sim-markRead[aria-disabled="true"]{cursor:default;opacity:.55}
 .sim-empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:52px 16px 20px}
 .sim-emptyIcon{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;margin-bottom:14px;border-radius:var(--dsw-radius-lg);background:var(--dsw-alias-bg-layer-3);color:var(--dsw-alias-label-tertiary)}
 .sim-emptyTitle{margin:0;font-size:15px;font-weight:600;line-height:22px;color:var(--dsw-alias-label-primary)}
@@ -270,8 +256,8 @@ window.__ModuleLoader__.load({
 .sim-numberInput{width:68px;height:30px;padding:0 8px;border:1px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;line-height:18px;text-align:right;font-variant-numeric:tabular-nums}
 .sim-spin{animation:sim-spin 900ms linear infinite}
 @keyframes sim-spin{to{transform:rotate(360deg)}}
-@media (any-pointer:coarse){.sim-filter{min-height:44px;padding:0 16px}.sim-markRead{width:44px;height:44px;margin:8px 0 0}.sim-newSession{width:44px;height:44px}.sim-moreBtn{min-height:44px;padding:0 20px}.sim-settingsBtn{width:44px;height:44px}.sim-btn,.sim-select,.sim-numberInput{min-height:44px}}
-@media (prefers-reduced-motion:reduce){.sim-spin{animation:none}.sim-filter,.sim-card,.sim-markRead,.sim-newSession,.sim-moreBtn,.sim-settingsBtn,.sim-btn{transition:none}}
+@media (any-pointer:coarse){.sim-filter{min-height:44px;padding:0 16px}.sim-newSession{width:44px;height:44px}.sim-moreBtn{min-height:44px;padding:0 20px}.sim-settingsBtn{width:44px;height:44px}.sim-btn,.sim-select,.sim-numberInput{min-height:44px}}
+@media (prefers-reduced-motion:reduce){.sim-spin{animation:none}.sim-filter,.sim-card,.sim-newSession,.sim-moreBtn,.sim-settingsBtn,.sim-btn{transition:none}}
 `;
 
     // Styles for the workspace-header entry. The button lives in the official
@@ -490,31 +476,6 @@ window.__ModuleLoader__.load({
       return t('time.daysAgo', { count: Math.floor(hours / 24) });
     }
 
-    function withTimeout(promise, ms) {
-      return new Promise((resolve, reject) => {
-        let settled = false;
-        const timer = setTimeout(() => {
-          if (settled) return;
-          settled = true;
-          reject(new Error('Session inbox request timed out'));
-        }, ms);
-        Promise.resolve(promise).then(
-          (value) => {
-            if (settled) return;
-            settled = true;
-            clearTimeout(timer);
-            resolve(value);
-          },
-          (error) => {
-            if (settled) return;
-            settled = true;
-            clearTimeout(timer);
-            reject(error);
-          },
-        );
-      });
-    }
-
     function sanitizePrefs(raw) {
       const value = raw && typeof raw === 'object' ? raw : {};
       const next = { ...DEFAULT_PREFS };
@@ -637,12 +598,6 @@ window.__ModuleLoader__.load({
       );
     }
 
-    function CheckGlyph() {
-      return h(SvgIcon, { size: 16 },
-        h('path', { d: 'M5 12.6l4.2 4.2L19 7' }),
-      );
-    }
-
     // Same artwork as the host's IconNewChatOutlineRegular (new-chat-outline,
     // regular stroke): the DSH "new session" icon used by workspace rows.
     function NewChatGlyph({ size }) {
@@ -696,7 +651,7 @@ window.__ModuleLoader__.load({
       );
     }
 
-    function SessionCard({ item, now, t, onOpen, onMarkRead, busy, titleId, hint }) {
+    function SessionCard({ item, now, t, onOpen, titleId, hint }) {
       const timeText = formatRelative(item.updatedAt, now, t);
       const workspaceText = item.workspaceName || (item.workspaceKey ? t(item.workspaceKey) : t('workspace.none'));
       const displayTitle = item.title || t('session.untitled');
@@ -712,10 +667,7 @@ window.__ModuleLoader__.load({
           onClick: () => onOpen(item.id),
         },
           h('span', { className: 'sim-main' },
-            h('span', { className: 'sim-titleRow' },
-              h('span', { id: titleId, className: 'sim-name', title: displayTitle }, displayTitle),
-              h('span', { className: 'sim-tag sim-tag-' + item.tone }, t(item.statusKey)),
-            ),
+            h('span', { id: titleId, className: 'sim-name', title: displayTitle }, displayTitle),
             h('span', { className: 'sim-foot' },
               h('span', { className: 'sim-ws', title: workspaceText }, workspaceText),
               timeText
@@ -728,17 +680,7 @@ window.__ModuleLoader__.load({
             ),
           ),
         ),
-        item.bucket === 'unread'
-          ? h('button', {
-              type: 'button',
-              className: 'sim-markRead',
-              'aria-label': t('card.markReadLabel', { title: displayTitle }),
-              title: t('card.markRead'),
-              'aria-disabled': busy ? true : undefined,
-              'aria-busy': busy ? true : undefined,
-              onClick: () => onMarkRead(item),
-            }, h(CheckGlyph))
-          : null,
+        h('span', { className: 'sim-tag sim-tag-' + item.tone }, t(item.statusKey)),
         hint
           ? h('span', { className: 'sim-hintOverlay', 'aria-hidden': true },
               h('span', { className: 'sim-hintNum' }, hint))
@@ -957,7 +899,6 @@ window.__ModuleLoader__.load({
       useInboxPrefs,
       useInboxShortcuts,
       openInboxSession,
-      markInboxRead,
       startInboxSession,
       setInboxShortcut,
       resetInboxShortcut,
@@ -986,11 +927,8 @@ window.__ModuleLoader__.load({
       const uid = useId();
       const [filter, setFilter] = useState('all');
       const [moreLevel, setMoreLevel] = useState(0);
-      const [marking, setMarking] = useState([]);
       const [notice, setNotice] = useState(null);
       const [focusRequest, setFocusRequest] = useState(null);
-      const inflight = useRef(null);
-      if (inflight.current === null) inflight.current = new Set();
       const rootRef = useRef(null);
       const focusSeq = useRef(0);
       const [settingsOpen, setSettingsOpen] = useState(false);
@@ -1042,13 +980,6 @@ window.__ModuleLoader__.load({
         });
       });
       const hintSignature = JSON.stringify(hintTargets);
-      const orderedIds = [];
-      for (const entry of shownGroups) for (const row of entry.items) orderedIds.push(row.id);
-      const orderedRef = useRef(orderedIds);
-      useEffect(() => {
-        orderedRef.current = orderedIds;
-      });
-
       useEffect(() => {
         if (settingsOpen || typeof window === 'undefined') {
           setHoldActive(false);
@@ -1132,29 +1063,6 @@ window.__ModuleLoader__.load({
         if (target && typeof target.focus === 'function') target.focus();
         return undefined;
       }, [focusRequest]);
-
-      const handleMarkRead = (item) => {
-        if (inflight.current.has(item.id)) return;
-        inflight.current.add(item.id);
-        setMarking((current) => (current.includes(item.id) ? current : [...current, item.id]));
-        const pending = withTimeout(Promise.resolve().then(() => markInboxRead(item.id)), MARK_TIMEOUT_MS);
-        pending.then(
-          () => {
-            const order = orderedRef.current;
-            const index = order.indexOf(item.id);
-            const target = index >= 0 ? (order[index + 1] ?? order[index - 1] ?? null) : null;
-            focusSeq.current += 1;
-            setFocusRequest({ target, seq: focusSeq.current });
-            setNotice({ kind: 'ok', key: 'notice.markedRead', params: {} });
-          },
-          () => {
-            setNotice({ kind: 'error', key: 'notice.markFailed', params: {} });
-          },
-        ).then(() => {
-          inflight.current.delete(item.id);
-          setMarking((current) => current.filter((id) => id !== item.id));
-        });
-      };
 
       const handleMore = () => {
         if (nextMore === 'workspaces') {
@@ -1242,8 +1150,6 @@ window.__ModuleLoader__.load({
                     now,
                     t,
                     onOpen: openInboxSession,
-                    onMarkRead: handleMarkRead,
-                    busy: marking.includes(item.id),
                     titleId: 'sim-name-' + uid + '-pending-' + index,
                   })),
                 ),
@@ -1281,8 +1187,6 @@ window.__ModuleLoader__.load({
                 now,
                 t,
                 onOpen: openInboxSession,
-                onMarkRead: handleMarkRead,
-                busy: marking.includes(item.id),
                 titleId: 'sim-name-' + uid + '-g' + groupIndex + '-' + index,
                 hint: holdActive && groupIndex < 3 && index < 3
                   ? String(groupIndex * 3 + index + 1)
@@ -1449,7 +1353,6 @@ window.__ModuleLoader__.load({
             inboxShortcuts: ctx.shortcuts.catalog,
           },
           openInboxSession: (sessionId) => ctx.uiWorkspace.openSession(sessionId),
-          markInboxRead: (sessionId) => ctx.uiSession.sessionStatus.mark(sessionId, false),
           startInboxSession: (workspaceId) => ctx.uiWorkspace.startSession(workspaceId),
           setInboxShortcut: (binding) => saveShortcutEdit({ type: 'set', id: SHORTCUT_ID, binding }),
           resetInboxShortcut: () => saveShortcutEdit({ type: 'reset', id: SHORTCUT_ID }),
