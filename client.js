@@ -36,6 +36,10 @@ window.__ModuleLoader__.load({
       { id: 'unread', labelKey: 'filters.unread' },
       { id: 'running', labelKey: 'filters.running' },
     ];
+    const VIEW_MODES = [
+      { id: 'project', labelKey: 'mode.projects' },
+      { id: 'recent', labelKey: 'mode.recent' },
+    ];
 
     const DICTIONARIES = {
       zh: {
@@ -54,6 +58,10 @@ window.__ModuleLoader__.load({
         'more.workspaces': '展示更多工作区',
         'more.sessions': '展示更多会话',
         'more.sessionsTitle': '未出现在 DSH 左侧工作区栏中的会话',
+        'mode.label': '排列方式',
+        'mode.projects': '按项目',
+        'mode.recent': '按最近时间',
+        'recent.title': '最近会话',
         'status.waitingApproval': '待审批',
         'status.planReview': '待审阅',
         'status.waitingAnswer': '待回答',
@@ -117,6 +125,10 @@ window.__ModuleLoader__.load({
         'more.workspaces': 'Show more workspaces',
         'more.sessions': 'Show more sessions',
         'more.sessionsTitle': 'Sessions not shown in the DSH workspace sidebar',
+        'mode.label': 'Layout',
+        'mode.projects': 'By project',
+        'mode.recent': 'By recent',
+        'recent.title': 'Recent sessions',
         'status.waitingApproval': 'Approval',
         'status.planReview': 'Plan review',
         'status.waitingAnswer': 'Answer',
@@ -186,6 +198,12 @@ window.__ModuleLoader__.load({
 .sim-filterActive{background:color-mix(in srgb,var(--dsw-alias-state-business-primary) 12%,transparent);border-color:color-mix(in srgb,var(--dsw-alias-state-business-primary) 28%,transparent);color:var(--dsw-alias-label-primary)}
 @media (hover:hover){.sim-filterActive:hover{background:color-mix(in srgb,var(--dsw-alias-state-business-primary) 18%,transparent)}}
 .sim-filterCount{font-size:12px;font-weight:500;line-height:16px;color:var(--dsw-alias-label-tertiary);font-variant-numeric:tabular-nums}
+.sim-modes{display:inline-flex;align-items:center;gap:2px;flex:none;padding:2px;border:1px solid var(--dsw-alias-border-l2);border-radius:999px;background:var(--dsw-alias-bg-layer-1)}
+.sim-mode{display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;font-weight:500;line-height:18px;white-space:nowrap;cursor:pointer;transition:background-color 150ms var(--sim-ease),color 150ms var(--sim-ease)}
+@media (hover:hover){.sim-mode:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}}
+.sim-mode:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary));outline-offset:2px}
+.sim-modeActive{background:color-mix(in srgb,var(--dsw-alias-state-business-primary) 12%,transparent);color:var(--dsw-alias-label-primary)}
+@media (hover:hover){.sim-modeActive:hover{background:color-mix(in srgb,var(--dsw-alias-state-business-primary) 18%,transparent)}}
 .sim-noticeSlot{min-width:0}
 .sim-notice{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border:1px solid var(--dsw-alias-border-l1);border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-layer-1);font-size:12px;line-height:18px;color:var(--dsw-alias-label-primary)}
 .sim-noticeDot{flex:none;width:6px;height:6px;border-radius:50%}
@@ -258,8 +276,8 @@ window.__ModuleLoader__.load({
 .sim-numberInput{width:68px;height:30px;padding:0 8px;border:1px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;line-height:18px;text-align:right;font-variant-numeric:tabular-nums}
 .sim-spin{animation:sim-spin 900ms linear infinite}
 @keyframes sim-spin{to{transform:rotate(360deg)}}
-@media (any-pointer:coarse){.sim-filter{min-height:44px;padding:0 16px}.sim-newSession{width:44px;height:44px}.sim-moreBtn{min-height:44px;padding:0 20px}.sim-settingsBtn{width:44px;height:44px}.sim-btn,.sim-select,.sim-numberInput{min-height:44px}}
-@media (prefers-reduced-motion:reduce){.sim-spin{animation:none}.sim-filter,.sim-card,.sim-newSession,.sim-moreBtn,.sim-settingsBtn,.sim-btn{transition:none}}
+@media (any-pointer:coarse){.sim-filter{min-height:44px;padding:0 16px}.sim-mode{min-height:44px;padding:0 14px}.sim-newSession{width:44px;height:44px}.sim-moreBtn{min-height:44px;padding:0 20px}.sim-settingsBtn{width:44px;height:44px}.sim-btn,.sim-select,.sim-numberInput{min-height:44px}}
+@media (prefers-reduced-motion:reduce){.sim-spin{animation:none}.sim-filter,.sim-mode,.sim-card,.sim-newSession,.sim-moreBtn,.sim-settingsBtn,.sim-btn{transition:none}}
 `;
 
     // Styles for the workspace-header entry. The button lives in the official
@@ -969,6 +987,7 @@ window.__ModuleLoader__.load({
       const now = useNow(30000);
       const uid = useId();
       const [filter, setFilter] = useState('all');
+      const [viewMode, setViewMode] = useState('project');
       const [moreLevel, setMoreLevel] = useState(0);
       const [notice, setNotice] = useState(null);
       const [focusRequest, setFocusRequest] = useState(null);
@@ -984,6 +1003,10 @@ window.__ModuleLoader__.load({
       const syncing = sessions.phase !== 'ready' || !workspacesReady;
       const countFor = (id) => (id === 'all' ? counts.all : counts[id]);
       const showPending = filter === 'all' || filter === 'action';
+      // "按最近时间" replaces the grouped view in the "全部" tab with one flat
+      // list of every visible main session, ordered by recent activity.
+      const timeMode = filter === 'all' && viewMode === 'recent';
+      const recentRows = timeMode ? rows : [];
       const isWorkspaceGroup = (group) => group.workspaceId !== null && group.workspaceId !== undefined;
       const workspaceGroups = groups.filter(isWorkspaceGroup);
       const extraGroups = groups.filter((group) => !isWorkspaceGroup(group));
@@ -1010,18 +1033,25 @@ window.__ModuleLoader__.load({
       }
       const moreWorkspaces = filter === 'all' && level === 0 && needsWorkspaceStep;
       const moreSessions = filter === 'all' && level < 2 && extraGroups.length > 0;
-      const nextMore = moreWorkspaces ? 'workspaces' : (moreSessions ? 'sessions' : null);
-      // The first three workspace groups show a 1-9 hint on their first three
-      // cards while the hold modifier is down; the top pending strip is not
+      const nextMore = timeMode ? null : (moreWorkspaces ? 'workspaces' : (moreSessions ? 'sessions' : null));
+      // While the hold modifier is down, the grouped view numbers the first
+      // three cards of the first three workspace groups; the time view numbers
+      // its first nine cards in recency order. The pending strip is never
       // numbered.
       const hintTargets = {};
-      shownGroups.forEach((entry, groupIndex) => {
-        if (groupIndex >= 3) return;
-        entry.items.forEach((item, itemIndex) => {
-          if (itemIndex >= 3) return;
-          hintTargets[groupIndex * 3 + itemIndex + 1] = item.id;
+      if (timeMode) {
+        recentRows.slice(0, 9).forEach((item, index) => {
+          hintTargets[index + 1] = item.id;
         });
-      });
+      } else {
+        shownGroups.forEach((entry, groupIndex) => {
+          if (groupIndex >= 3) return;
+          entry.items.forEach((item, itemIndex) => {
+            if (itemIndex >= 3) return;
+            hintTargets[groupIndex * 3 + itemIndex + 1] = item.id;
+          });
+        });
+      }
       const hintSignature = JSON.stringify(hintTargets);
       useEffect(() => {
         if (settingsOpen || typeof window === 'undefined') {
@@ -1145,6 +1175,17 @@ window.__ModuleLoader__.load({
             h('span', { className: 'sim-filterCount' }, String(countFor(entry.id))),
           )),
         ),
+        filter === 'all'
+          ? h('div', { className: 'sim-modes', role: 'group', 'aria-label': t('mode.label') },
+              VIEW_MODES.map((entry) => h('button', {
+                key: entry.id,
+                type: 'button',
+                className: 'sim-mode' + (viewMode === entry.id ? ' sim-modeActive' : ''),
+                'aria-pressed': viewMode === entry.id,
+                onClick: () => { setViewMode(entry.id); setMoreLevel(0); },
+              }, t(entry.labelKey))),
+            )
+          : null,
         noticeSlot,
       );
 
@@ -1166,7 +1207,33 @@ window.__ModuleLoader__.load({
         }
       } else {
         const sections = [];
-        if (showPending && (filter === 'action' || pending.length > 0)) {
+        if (timeMode) {
+          const recentHeadingId = 'sim-section-' + uid + '-recent';
+          sections.push(h('section', {
+            key: 'recent',
+            className: 'sim-section',
+            'aria-labelledby': recentHeadingId,
+          },
+            h('div', { className: 'sim-sectionHead' },
+              h('h2', { id: recentHeadingId, className: 'sim-sectionTitle' },
+                t('recent.title'),
+                h('span', { style: VISUALLY_HIDDEN }, ' ' + t('group.countAria', { count: recentRows.length })),
+              ),
+              h('span', { className: 'sim-sectionCount', 'aria-hidden': true }, String(recentRows.length)),
+            ),
+            h('div', { className: 'sim-grid' },
+              recentRows.map((item, index) => h(SessionCard, {
+                key: item.id,
+                item,
+                now,
+                t,
+                onOpen: openInboxSession,
+                titleId: 'sim-name-' + uid + '-recent-' + index,
+                hint: holdActive && index < 9 ? String(index + 1) : null,
+              })),
+            ),
+          ));
+        } else if (showPending && (filter === 'action' || pending.length > 0)) {
           const pendingHeadingId = 'sim-section-' + uid + '-pending';
           sections.push(h('section', {
             key: 'pending',
@@ -1198,7 +1265,7 @@ window.__ModuleLoader__.load({
                 ),
           ));
         }
-        shownGroups.forEach((entry, groupIndex) => {
+        if (!timeMode) shownGroups.forEach((entry, groupIndex) => {
           const { group, total, items } = entry;
           const headingId = 'sim-section-' + uid + '-g' + groupIndex;
           const groupLabel = group.name || (group.titleKey ? t(group.titleKey) : t('workspace.none'));
