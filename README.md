@@ -48,7 +48,18 @@
 
 ## 安装与卸载
 
-通过 DSH 的插件管理器安装本目录（`install_bundle`），列表中出现“会话管理”后即生效；在插件管理器里停用或移除即可卸载。
+仓库地址：<https://github.com/lxpray/dsh-session-inbox>
+
+1. 克隆仓库（或下载 ZIP 解压）到本地：
+
+   ```bash
+   git clone https://github.com/lxpray/dsh-session-inbox.git
+   ```
+
+2. 在 DSH 的插件管理器里安装克隆出来的目录（`install_bundle`，目标为包含 `package.json` 的目录）；列表中出现“会话管理”后即生效。
+3. 在插件管理器里停用或移除即可卸载。
+
+当前 DSH 的插件安装入口面向本地 bundle 目录，不直接接受 git URL；需要先克隆到本地再安装。
 
 ## 开发说明
 
